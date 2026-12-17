@@ -10,3 +10,6 @@ node_modules/
 notes/
 coverage/
 *.log
+__pycache__/
+.venv/
+*.py[cod]
