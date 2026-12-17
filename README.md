@@ -16,6 +16,12 @@ py -3 -X utf8 -m assistant --desktop "Open Calculator and Notepad"
 
 The final line lists the app processes verified as running. Running the same launch request again skips apps already running.
 
+### Stop or redirect a task
+
+Press **Esc** during a `--desktop` or `--voice` task. The agent reports which operations started or completed. A Windows operation already in progress can finish. For a stopped Notepad edit, check the reported editor and file state: text can be visible in the window while the reserved file is still empty.
+
+At the replacement prompt, type a corrected request, enter `/voice` to dictate one, or press Enter to finish. A replacement starts with a fresh observation of running apps. Pending planning and transcription responses from the stopped turn are discarded. A request already sent to a provider can still consume quota.
+
 ### Write a document in Notepad
 
 ```powershell
