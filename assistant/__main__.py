@@ -6,7 +6,7 @@ import re
 import subprocess
 import sys
 
-from .desktop import note_text, run_desktop, save_note
+from .desktop import note_text, save_note
 from .provider import generate
 
 
@@ -35,14 +35,15 @@ def main():
     if args.voice:
         if args.task:
             parser.error("--voice takes no typed task.")
-        from .voice import voice_turn
-        voice_turn()
+        from .session import run_session
+        run_session()
         return
     task = " ".join(args.task).strip()
     if not task or task.startswith("--") or len(task.encode("utf-16-le")) > 16000:
         parser.error("Supply a task of up to 8000 UTF-16 code units.")
     if args.desktop:
-        run_desktop(task)
+        from .session import run_session
+        run_session(task)
         return
     provider, raw = generate(task)
     text = note_text(json.loads(raw))
