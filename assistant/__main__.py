@@ -28,12 +28,19 @@ def main():
     modes = parser.add_mutually_exclusive_group()
     modes.add_argument("--desktop", action="store_true", help="perform a supported desktop action")
     modes.add_argument("--save", action="store_true", help="offer to save the preview")
-    parser.add_argument("task", nargs="+")
+    modes.add_argument("--voice", action="store_true", help="hold F8 to dictate and review a desktop task")
+    parser.add_argument("task", nargs="*")
     args = parser.parse_args()
+    load_environment()
+    if args.voice:
+        if args.task:
+            parser.error("--voice takes no typed task.")
+        from .voice import voice_turn
+        voice_turn()
+        return
     task = " ".join(args.task).strip()
     if not task or task.startswith("--") or len(task.encode("utf-16-le")) > 16000:
         parser.error("Supply a task of up to 8000 UTF-16 code units.")
-    load_environment()
     if args.desktop:
         run_desktop(task)
         return
