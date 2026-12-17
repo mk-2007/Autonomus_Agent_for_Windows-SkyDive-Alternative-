@@ -26,6 +26,28 @@ This workflow targets modern Windows 11 Notepad. It opens a fresh file under `no
 
 ## Provider settings
 
+### Push-to-talk on Windows
+
+Install the optional microphone dependency once from the repository root.
+
+```powershell
+py -3 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements-voice.txt
+.\.venv\Scripts\python.exe -X utf8 -m assistant --voice
+```
+
+Keep the voice terminal active. Hold **F8**, wait for **Recording**, say a command such as “Create a packing list in Notepad,” then release F8. Capture stops after 20 seconds. Esc cancels while waiting or recording. Review the transcript, enter **E** to replace it or **R** to send it to the same desktop planner used by `--desktop`. Enter on an empty review prompt cancels. After submission, the usual desktop verification runs.
+
+| Speech setting | Default | Purpose |
+| --- | --- | --- |
+| `SPEECH_PROVIDER` | `gemini` | Use Gemini audio transcription or `windows` for the first installed Windows desktop speech recognizer |
+| `SPEECH_MODEL` | `gemini-3.5-flash-lite` | Audio-capable Gemini model available to your project, using `GEMINI_API_KEY` |
+| `SPEECH_FALLBACK` | `typed` | Offer keyboard input on transcription failure. Set to `windows` to try local speech first on cloud HTTP 429 |
+
+The CLI shows the audio destination before opening the microphone. It keeps the short WAV recording in memory. With cloud speech selected, it uploads the recording on release. With local speech selected, the Windows recognizer transcribes it on the PC. The reviewed text then follows `PROVIDER`. For fully local operation choose `SPEECH_PROVIDER=windows` and `PROVIDER=ollama` with an installed Ollama model. A recognition error offers a typed command for review. [Gemini audio documentation](https://ai.google.dev/gemini-api/docs/audio)
+
+### Desktop planner
+
 | Setting | Default | Purpose |
 | --- | --- | --- |
 | `PROVIDER` | `gemini` | Choose `gemini` or `ollama` |
@@ -59,5 +81,7 @@ $env:TEST_LIVE_NOTEPAD = '1'
 py -3 -X utf8 -m unittest discover -s tests -v
 Remove-Item Env:TEST_LIVE_NOTEPAD
 ```
+
+Set `TEST_WINDOWS_SPEECH=1` to include a synthesized English command through the installed Windows recognizer and a real Notepad save. Set `TEST_LIVE_VOICE=1` only for an attended microphone run, using the voice virtual environment. Both speech checks use a fixture planner. The attended test shows the heard words and lets you correct them before submitting.
 
 The architecture document describes the provider boundary, action validation, Windows execution and acceptance criteria for subsequent milestones. [Architecture and roadmap](ARCHITECTURE.md)
