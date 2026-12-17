@@ -1,4 +1,4 @@
-const instruction = 'For a request to write a note, return only JSON with exactly two fields: {"action":"create_note","text":"note content"}. For anything else return {"action":"unsupported"}.';
+const noteInstruction = 'For a request to write a note, return only JSON with exactly two fields: {"action":"create_note","text":"note content"}. For anything else return {"action":"unsupported"}.';
 
 async function request(url, headers, payload, send, provider) {
   let response;
@@ -25,7 +25,7 @@ async function request(url, headers, payload, send, provider) {
   }
 }
 
-export async function generate(task, env = process.env, send = fetch) {
+export async function generate(task, env = process.env, send = fetch, instruction = noteInstruction) {
   const provider = env.PROVIDER ?? 'gemini';
   const fallback = env.LOCAL_FALLBACK ?? 'false';
   if (!['true', 'false'].includes(fallback)) throw new Error('LOCAL_FALLBACK must be true or false.');
