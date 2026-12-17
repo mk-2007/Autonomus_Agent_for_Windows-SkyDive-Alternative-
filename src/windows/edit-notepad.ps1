@@ -35,15 +35,23 @@ function Assert-Selected {
 
 Start-Process -FilePath (Join-Path $env:SystemRoot 'System32/notepad.exe') -ArgumentList ('"' + $path + '"')
 $deadline = [DateTime]::UtcNow.AddSeconds(12)
+$ready = $false
 do {
     $window = Find-Window
     if ($window) {
         $editor = Find-Control $window $ae::ClassNameProperty 'RichEditD2DPT'
-        if ($editor) { break }
+        if ($editor -and !$editor.Current.IsOffscreen) {
+            # A new tab can update its window title before the editor finishes switching.
+            $value = $editor.GetCurrentPattern([Windows.Automation.ValuePattern]::Pattern)
+            if ($value.Current.Value.Length -eq 0) {
+                $ready = $true
+                break
+            }
+        }
     }
     Start-Sleep -Milliseconds 150
 } while ([DateTime]::UtcNow -lt $deadline)
-if (!$editor) { throw 'Could not locate the new document in modern Windows Notepad.' }
+if (!$ready) { throw 'The new document did not present a visible empty editor in modern Windows Notepad.' }
 
 Assert-Selected
 $value = $editor.GetCurrentPattern([Windows.Automation.ValuePattern]::Pattern)
