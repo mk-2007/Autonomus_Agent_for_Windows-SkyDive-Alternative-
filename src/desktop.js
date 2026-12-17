@@ -3,9 +3,17 @@ import { promisify } from 'node:util';
 import { join } from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
 import { generate } from './provider.js';
+import { parseProposal } from './note.js';
+import { writeInNotepad } from './notepad.js';
 
 const programs = new Map([['calculator', 'calc.exe'], ['notepad', 'notepad.exe']]);
-const instructions = 'Given a JSON object with task and running app IDs, identify every app the user wants running. Supported IDs: calculator and notepad. Return {"apps":["calculator","notepad"]} with only the requested IDs in request order. Return {"apps":[]} if ANY part is unsupported, including editing, closing or interacting inside apps.';
+const instructions = [
+  'Given a JSON object with task and running app IDs, return exactly one JSON object.',
+  'For a request to create and save a new text document in Notepad, return {"action":"create_note","text":"full requested content"}.',
+  'The app chooses a new filename in notes/ and verifies the saved content.',
+  'For launch-only requests return {"apps":["calculator","notepad"]} with only the requested IDs in request order.',
+  'Return {"apps":[]} for unsupported tasks, including edits to an existing file, a specific destination, or mixed workflows.'
+].join(' ');
 const runFile = promisify(execFile);
 
 function systemFile(name) {
@@ -33,17 +41,25 @@ async function launchWindows(id) {
 }
 
 export async function runDesktop(task, {
-  observe = observeWindows, launch = launchWindows, plan = generate, pause = delay, report = console.log
+  observe = observeWindows, launch = launchWindows, plan = generate, pause = delay, report = console.log,
+  writeNote = writeInNotepad
 } = {}) {
   let running = await observe();
   const result = await plan(JSON.stringify({ task, running }), process.env, fetch, instructions);
   let proposal;
   try { proposal = JSON.parse(result.raw); } catch { throw new Error('Invalid desktop plan JSON.'); }
+  if (proposal?.action === 'create_note') {
+    const text = parseProposal(result.raw);
+    report('Plan (' + result.provider + '): create a new document in Notepad and verify its contents.');
+    const path = await writeNote(text);
+    report('Verified saved note: ' + path);
+    return;
+  }
   const apps = proposal?.apps;
   if (!Array.isArray(apps) || Object.keys(proposal).length !== 1 ||
       apps.length > programs.size || new Set(apps).size !== apps.length ||
       apps.some(id => !programs.has(id))) throw new Error('Invalid desktop plan.');
-  if (!apps.length) throw new Error('Desktop mode supports requests to open Calculator and Notepad.');
+  if (!apps.length) throw new Error('Desktop mode supports opening Calculator and Notepad or creating a new Notepad document.');
   report('Plan (' + result.provider + '): ensure running: ' + apps.join(', '));
   for (const id of apps) {
     running = await observe();
