@@ -1,0 +1,51 @@
+import argparse
+import json
+import os
+from pathlib import Path
+import re
+import subprocess
+import sys
+
+from .desktop import note_text, run_desktop, save_note
+from .provider import generate
+
+
+def load_environment():
+    path = Path(".env")
+    if path.exists():
+        content = path.read_text(encoding="utf-8-sig")
+        entries = re.finditer(
+            r"""^[ \t]*(?:export[ \t]+)?([A-Za-z_]\w*)[ \t]*=[ \t]*(?:"([^"]*)"|'([^']*)'|([^#\n]*))""",
+            content, re.MULTILINE)
+        for entry in entries:
+            key, double, single, bare = entry.groups()
+            value = next(v for v in (double, single, bare) if v is not None)
+            os.environ.setdefault(key, value.strip() if bare is not None else value)
+
+
+def main():
+    parser = argparse.ArgumentParser(description="Run a Windows desktop task or preview a note.")
+    modes = parser.add_mutually_exclusive_group()
+    modes.add_argument("--desktop", action="store_true", help="perform a supported desktop action")
+    modes.add_argument("--save", action="store_true", help="offer to save the preview")
+    parser.add_argument("task", nargs="+")
+    args = parser.parse_args()
+    task = " ".join(args.task).strip()
+    if not task or task.startswith("--") or len(task.encode("utf-16-le")) > 16000:
+        parser.error("Supply a task of up to 8000 UTF-16 code units.")
+    load_environment()
+    if args.desktop:
+        run_desktop(task)
+        return
+    provider, raw = generate(task)
+    text = note_text(json.loads(raw))
+    print(f"Preview ({provider})\n\n{text}\n")
+    if args.save and input("Save this note? [y/N] ").strip().lower() == "y":
+        print("Saved", save_note(text))
+
+
+if __name__ == "__main__":
+    try:
+        main()
+    except (ValueError, RuntimeError, OSError, subprocess.SubprocessError, EOFError) as error:
+        sys.exit(str(error) or "Input ended.")
