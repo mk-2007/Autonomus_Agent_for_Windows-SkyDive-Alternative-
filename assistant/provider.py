@@ -43,6 +43,26 @@ def request(provider, url, headers, payload):
     return data
 
 
+def gemini_content(parts, instruction, model, key, send, *, json_response=False):
+    if not key.strip():
+        raise ValueError("Set GEMINI_API_KEY to use Gemini.")
+    if not re.fullmatch(r"[a-zA-Z0-9._-]+", model):
+        raise ValueError("Invalid Gemini model name.")
+    body = {"systemInstruction": {"parts": [{"text": instruction}]},
+            "contents": [{"role": "user", "parts": parts}]}
+    if json_response:
+        body["generationConfig"] = {"responseMimeType": "application/json"}
+    data = send("Gemini", f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent",
+                {"x-goog-api-key": key.strip()}, body)
+    try:
+        candidate = data["candidates"][0]
+        if candidate["finishReason"] == "STOP":
+            return "".join(p["text"] for p in candidate["content"]["parts"] if not p.get("thought"))
+    except (KeyError, IndexError, TypeError, AttributeError):
+        pass
+    raise ValueError("Gemini did not return a complete response.")
+
+
 def generate(task, instruction=NOTE, *, env=None, send=request):
     env = os.environ if env is None else env
     provider = env.get("PROVIDER", "gemini")
@@ -54,27 +74,11 @@ def generate(task, instruction=NOTE, *, env=None, send=request):
         if not key:
             raise ValueError("Set GEMINI_API_KEY or choose PROVIDER=ollama.")
         model = env.get("GEMINI_MODEL", "gemini-3.5-flash-lite")
-        if not re.fullmatch(r"[a-zA-Z0-9._-]+", model):
-            raise ValueError("Invalid GEMINI_MODEL.")
         try:
-            data = send("Gemini", f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent",
-                        {"x-goog-api-key": key}, {
-                            "systemInstruction": {"parts": [{"text": instruction}]},
-                            "contents": [{"role": "user", "parts": [{"text": task}]}],
-                            "generationConfig": {"responseMimeType": "application/json"},
-                        })
+            return provider, gemini_content([{"text": task}], instruction, model, key, send, json_response=True)
         except ProviderError as error:
             if error.status != 429 or fallback != "true":
                 raise
-        else:
-            try:
-                candidate = data["candidates"][0]
-                if candidate["finishReason"] == "STOP":
-                    parts = candidate["content"]["parts"]
-                    return provider, "".join(p["text"] for p in parts if not p.get("thought"))
-            except (KeyError, IndexError, TypeError, AttributeError):
-                pass
-            raise ValueError("Gemini did not return a complete proposal.")
 
     port = env.get("OLLAMA_PORT", "11434")
     if not re.fullmatch(r"[0-9]{1,5}", port) or not 1 <= int(port) <= 65535:
