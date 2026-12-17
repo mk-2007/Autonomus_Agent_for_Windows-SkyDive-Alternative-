@@ -1,6 +1,6 @@
 # Windows Task Assistant
 
-A Windows agent that turns a typed goal into verified desktop actions. Ask it to open Calculator and Notepad together. It checks which are running, asks a model for the desired app set, starts each missing app, and checks the result in your Windows session. A separate note workflow previews generated text and saves it on confirmation.
+A Windows agent that turns a typed goal into verified desktop actions. Ask it to open Calculator and Notepad, or have it write a new document in Notepad, save through the File menu, and check the contents on disk. A separate CLI workflow previews generated text and saves it on confirmation.
 
 ## Quick start
 
@@ -14,7 +14,15 @@ Use Node.js 24 or later with npm. Desktop actions need an interactive Windows se
 npm start -- --desktop "Open Calculator and Notepad"
 ```
 
-The final line lists the app processes verified as running. Running the same request again skips apps already running. The current milestone supports launching these two apps. Screen reading, typing inside apps and voice input are planned extensions.
+The final line lists the app processes verified as running. Running the same launch request again skips apps already running.
+
+### Write a document in Notepad
+
+```powershell
+npm start -- --desktop "Open Notepad, write a packing list for a train trip, save it and verify the file"
+```
+
+This workflow targets modern Windows 11 Notepad. It opens a fresh file under `notes/`, enters the generated content in the editor and chooses Save. The CLI prints the file path after the saved text matches the proposal. Keep the target document selected until verification finishes. If the editor or Save command becomes unavailable, the CLI reports the reserved file path for inspection. Each new writing request creates a new document.
 
 ## Provider settings
 
@@ -44,6 +52,12 @@ Gemini receives the request text and, in desktop mode, the IDs of supported apps
 
 ## Development
 
-Run `npm test` for the offline regression suite. Tests cover provider request formats, quota handling, validation, delayed app startup, partial execution, repeat requests, and note confirmation through the CLI. For a live desktop check, run the quick-start task twice and inspect the reported running apps.
+Run `npm test` for the offline regression suite. For the real Notepad integration test, run the following in an interactive Windows session. It uses a fixture model, leaves its document open under `notes/`, and verifies multiline Unicode text on disk.
+
+```powershell
+$env:TEST_LIVE_NOTEPAD = '1'
+npm test
+Remove-Item Env:TEST_LIVE_NOTEPAD
+```
 
 The architecture document describes the provider boundary, action validation, Windows execution and acceptance criteria for subsequent milestones. [Architecture and roadmap](ARCHITECTURE.md)
