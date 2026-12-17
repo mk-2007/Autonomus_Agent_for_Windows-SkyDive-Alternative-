@@ -2,7 +2,7 @@
 
 ## First milestone
 
-Turn a typed request into a verified Windows desktop state. The first goal is to have specified apps running in the user's session. A second workflow creates a plain-text note. Use Node.js 24 and its built-in HTTP client, filesystem API and test runner. A single process keeps installation small on Windows.
+Turn a typed request into a verified Windows desktop state. The first goal is to have specified apps running in the user's session. A second workflow creates a plain-text note. Python 3.11 or later handles planning, validation and verification using its standard library. A short-lived Windows PowerShell process performs each native desktop operation.
 
 | Boundary | Responsibility | Acceptance evidence |
 | --- | --- | --- |

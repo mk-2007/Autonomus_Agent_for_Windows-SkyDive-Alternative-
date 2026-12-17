@@ -1,10 +1,8 @@
 {
   "name": "windows-task-assistant",
   "private": true,
-  "type": "module",
-  "engines": { "node": ">=24" },
   "scripts": {
-    "start": "node --env-file-if-exists=.env src/cli.js",
-    "test": "node --test"
+    "start": "py -3 -X utf8 -m assistant",
+    "test": "py -3 -X utf8 -m unittest discover -s tests -v"
   }
 }
