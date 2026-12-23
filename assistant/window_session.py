@@ -1,10 +1,12 @@
 """Select a local Windows app and share it across typed and spoken turns."""
 
 import subprocess
+import os
 
 from .desktop import powershell
 from .session import escape_down, run_session
 from .voice import clean_task, voice_turn
+from .window_controls import GOAL_PREFIX
 
 
 def speak_verified(message):
@@ -45,7 +47,16 @@ def run_window_session(*, ask=input, report=print, list_windows=None, execute=No
         return
 
     def dispatch(command, *, turn, plan, report):
-        result = execute(command, window, turn=turn, report=report)
+        if command.casefold() in ("/controls", "list controls"):
+            from .window_native import controls
+            report("Available controls: " + (", ".join(c["name"] for c in controls(window)) or "(none)"))
+            return
+        options = {}
+        if GOAL_PREFIX.match(command):
+            provider = os.getenv("PROVIDER", "gemini")
+            report(f"Planning with {provider}. Sending the goal, app ID and visible control names and IDs.")
+            options["plan"] = plan
+        result = execute(command, window, turn=turn, report=report, **options)
         if speak and turn.status == "Verified":
             turn.check()
             try:
@@ -54,7 +65,7 @@ def run_window_session(*, ask=input, report=print, list_windows=None, execute=No
                 report(f"Verified action completed. Spoken feedback unavailable: {error}")
 
     while True:
-        command = clean_task(ask("Window command, /voice, /window, or Enter to finish: "))
+        command = clean_task(ask("Window command, /controls, /voice, /window, or Enter to finish: "))
         if not command:
             return
         if command.casefold() == "/window":
