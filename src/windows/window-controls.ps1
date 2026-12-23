@@ -19,18 +19,29 @@ function App-Id($window) {
     $process = Get-Process -Id $window.Current.ProcessId -ErrorAction SilentlyContinue
     if ($process.ProcessName -eq 'Notepad' -and $window.Current.ClassName -eq 'Notepad') { return 'notepad' }
     if ($process.ProcessName -in 'CalculatorApp','Calculator') { return 'calculator' }
+    if ($process.ProcessName -eq 'mspaint' -and $window.Current.ClassName -eq 'MSPaintApp') { return 'paint' }
+    if ($process.ProcessName -eq 'SystemSettings') { return 'settings' }
     if ($process.ProcessName -eq 'ApplicationFrameHost') {
         # Windows can host Calculator in a separate frame process.
         foreach ($child in $window.FindAll('Children', $all)) {
             $owner = Get-Process -Id $child.Current.ProcessId -ErrorAction SilentlyContinue
             if ($owner.ProcessName -in 'CalculatorApp','Calculator') { return 'calculator' }
+            if ($owner.ProcessName -eq 'SystemSettings') { return 'settings' }
         }
     }
 }
 
 function Find-Target($window, $id) {
-    $condition = New-Object Windows.Automation.PropertyCondition($ae::AutomationIdProperty, $id)
-    $elements = $window.FindAll('Descendants', $condition)
+    if ($req.window.app -eq 'settings') {
+        $hostCondition = New-Object Windows.Automation.PropertyCondition($ae::AutomationIdProperty, 'MenuItemsHost')
+        $window = $window.FindFirst('Descendants', $hostCondition)
+        if (!$window) { return }
+        $condition = New-Object Windows.Automation.PropertyCondition($ae::NameProperty, $id)
+    } else {
+        $condition = New-Object Windows.Automation.PropertyCondition($ae::AutomationIdProperty, $id)
+    }
+    $scope = if ($req.window.app -eq 'settings') { 'Children' } else { 'Descendants' }
+    $elements = $window.FindAll($scope, $condition)
     $visible = @($elements | Where-Object {
         !$_.Current.IsOffscreen -and $_.Current.IsEnabled -and !$_.Current.BoundingRectangle.IsEmpty
     })
@@ -39,7 +50,8 @@ function Find-Target($window, $id) {
 
 function Describe-Control($element) {
     $bounds = $element.Current.BoundingRectangle
-    return @{id=$element.Current.AutomationId; name=$element.Current.Name;
+    $id = if ($req.window.app -eq 'settings') { $element.Current.Name } else { $element.Current.AutomationId }
+    return @{id=$id; name=$element.Current.Name;
              rect=@($bounds.X,$bounds.Y,$bounds.Width,$bounds.Height)}
 }
 
@@ -74,6 +86,12 @@ $window = Resolve-Window
 if ($req.window.app -eq 'calculator') {
     $ids = @(0..9 | ForEach-Object { "num$($_)Button" })
     $type = [Windows.Automation.ControlType]::Button
+} elseif ($req.window.app -eq 'paint') {
+    $ids = @('PencilTool','EraserTool')
+    $type = [Windows.Automation.ControlType]::Button
+} elseif ($req.window.app -eq 'settings') {
+    $ids = @('System','Personalization','Apps','Gaming','Accessibility','Network & internet')
+    $type = [Windows.Automation.ControlType]::ListItem
 } else {
     $ids = @('File','Edit','View')
     $type = [Windows.Automation.ControlType]::MenuItem
@@ -92,6 +110,32 @@ if (!$element -or $element.Current.ControlType -ne $type) { throw 'The selected 
 $current = Describe-Control $element
 if ($current.name -cne $req.control.name -or ($current.rect -join ',') -ne ($req.control.rect -join ',')) {
     throw 'The selected control changed after preview.'
+}
+if ($req.window.app -in 'paint','settings') {
+    if ($req.window.app -eq 'paint') {
+        $pattern = $element.GetCurrentPattern([Windows.Automation.TogglePattern]::Pattern)
+        if ($pattern.Current.ToggleState -ne 'On') { $pattern.Toggle() }
+    } else {
+        $pattern = $element.GetCurrentPattern([Windows.Automation.SelectionItemPattern]::Pattern)
+        if (!$pattern.Current.IsSelected) { $pattern.Select() }
+    }
+    $deadline = [DateTime]::UtcNow.AddSeconds(3)
+    do {
+        $fresh = Find-Target (Resolve-Window) $req.control.id
+        if ($fresh) {
+            if ($req.window.app -eq 'paint') {
+                $selected = $fresh.GetCurrentPattern([Windows.Automation.TogglePattern]::Pattern).Current.ToggleState -eq 'On'
+            } else {
+                $selected = $fresh.GetCurrentPattern([Windows.Automation.SelectionItemPattern]::Pattern).Current.IsSelected
+            }
+            if ($selected) {
+                ConvertTo-Json -InputObject ("Selected in " + $req.window.app + ": " + $current.name) -Compress
+                return
+            }
+        }
+        Start-Sleep -Milliseconds 100
+    } while ([DateTime]::UtcNow -lt $deadline)
+    throw 'Could not verify the requested selection.'
 }
 if ($req.window.app -eq 'calculator') {
     $result = Find-Target $window 'CalculatorResults'
