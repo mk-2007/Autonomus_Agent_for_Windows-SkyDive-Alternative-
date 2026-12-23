@@ -54,7 +54,7 @@ The CLI shows the audio destination before opening the microphone. It keeps the 
 
 ### Use a control in a selected window
 
-Open Windows Calculator or modern Notepad, then start the window picker from the voice environment.
+Open Calculator, modern Notepad, Paint or Settings, then start the window picker from the voice environment.
 
 ```powershell
 .\.venv\Scripts\python.exe -X utf8 -m assistant --window
@@ -62,7 +62,13 @@ Open Windows Calculator or modern Notepad, then start the window picker from the
 
 Select the numbered window. In Calculator, type `press seven` or enter `/voice`, hold F8 and say “seven.” Review the transcript and enter **R**. The assistant briefly outlines the target, checks it again, invokes it, and reports the observed display. Enter `/window` to switch to Notepad and try `open File menu`. Press Esc during a turn to stop, or Enter at the command prompt to finish.
 
-This phase supports Calculator digit buttons and the File, Edit, and View menus in Notepad. Window titles, control labels and positions are processed locally. Audio follows your speech settings. Use `--window --speak` for local Windows narration of verified results.
+Enter `/controls` to see the available targets in the selected window. Calculator supports digits, Notepad supports File, Edit and View, and Paint supports Pencil and Eraser. Settings supports visible categories in the English navigation pane, including System, Gaming and Accessibility. Audio follows your speech settings. Use `--window --speak` for local narration of verified results.
+
+### Hover and multi-step goals
+
+In Paint, say **“hover over Pencil then select Eraser.”** The pointer moves over Pencil without clicking. The assistant then selects Eraser and checks that Paint reports it active. Direct commands and sequences joined by `then` resolve locally.
+
+In Settings, try **“goal: visit Gaming then return to System.”** The explicit `goal` prefix enables the configured Gemini or Ollama planner for this turn. It receives the goal, app ID, and available control names and IDs. The agent displays the plan and performs up to eight hover or invoke steps in the selected window. It checks each result before continuing and stops if a target changes or verification fails. Press Esc to interrupt. Goals are limited to the controls the adapter exposes, so selecting a Paint tool and drawing on its canvas are different capabilities.
 
 ### Desktop model settings
 
@@ -103,5 +109,7 @@ Remove-Item Env:TEST_LIVE_NOTEPAD
 Set `TEST_WINDOWS_SPEECH=1` to include a synthesized English command through the installed Windows recognizer and a real Notepad save. Set `TEST_LIVE_VOICE=1` only for an attended microphone run, using the voice virtual environment. Both speech checks use a fixture planner. The attended test shows the heard words and lets you correct them before submitting.
 
 Set `TEST_WINDOW_CONTROLS=1` to exercise the selected-window session with a new Calculator window and a test document in Notepad. The test uses Windows speech synthesis and recognition, previews each real target, and checks the Calculator display and File menu state.
+
+Set `TEST_APP_WORKFLOWS=1` to include the real Paint and Settings check. It uses Windows speech recognition and a fixture goal planner, moves the pointer, changes the active Paint tool and navigates Settings categories.
 
 The architecture document describes the provider boundary, action validation, Windows execution and acceptance criteria for subsequent milestones. [Architecture and roadmap](ARCHITECTURE.md)
