@@ -52,7 +52,19 @@ Keep the voice terminal active. Hold **F8**, wait for **Recording**, say a comma
 
 The CLI shows the audio destination before opening the microphone. It keeps the short WAV recording in memory. With cloud speech selected, it uploads the recording on release. With local speech selected, the Windows recognizer transcribes it on the PC. The reviewed text then follows `PROVIDER`. For fully local operation choose `SPEECH_PROVIDER=windows` and `PROVIDER=ollama` with an installed Ollama model. A recognition error offers a typed command for review. [Gemini audio documentation](https://ai.google.dev/gemini-api/docs/audio)
 
-### Desktop planner
+### Use a control in a selected window
+
+Open Windows Calculator or modern Notepad, then start the window picker from the voice environment.
+
+```powershell
+.\.venv\Scripts\python.exe -X utf8 -m assistant --window
+```
+
+Select the numbered window. In Calculator, type `press seven` or enter `/voice`, hold F8 and say “seven.” Review the transcript and enter **R**. The assistant briefly outlines the target, checks it again, invokes it, and reports the observed display. Enter `/window` to switch to Notepad and try `open File menu`. Press Esc during a turn to stop, or Enter at the command prompt to finish.
+
+This phase supports Calculator digit buttons and the File, Edit, and View menus in Notepad. Window titles, control labels and positions are processed locally. Audio follows your speech settings. Use `--window --speak` for local Windows narration of verified results.
+
+### Desktop model settings
 
 | Setting | Default | Purpose |
 | --- | --- | --- |
@@ -89,5 +101,7 @@ Remove-Item Env:TEST_LIVE_NOTEPAD
 ```
 
 Set `TEST_WINDOWS_SPEECH=1` to include a synthesized English command through the installed Windows recognizer and a real Notepad save. Set `TEST_LIVE_VOICE=1` only for an attended microphone run, using the voice virtual environment. Both speech checks use a fixture planner. The attended test shows the heard words and lets you correct them before submitting.
+
+Set `TEST_WINDOW_CONTROLS=1` to exercise the selected-window session with a new Calculator window and a test document in Notepad. The test uses Windows speech synthesis and recognition, previews each real target, and checks the Calculator display and File menu state.
 
 The architecture document describes the provider boundary, action validation, Windows execution and acceptance criteria for subsequent milestones. [Architecture and roadmap](ARCHITECTURE.md)

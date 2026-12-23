@@ -29,9 +29,19 @@ def main():
     modes.add_argument("--desktop", action="store_true", help="perform a supported desktop action")
     modes.add_argument("--save", action="store_true", help="offer to save the preview")
     modes.add_argument("--voice", action="store_true", help="hold F8 to dictate and review a desktop task")
+    modes.add_argument("--window", action="store_true", help="select a window for typed and spoken commands")
+    parser.add_argument("--speak", action="store_true", help="speak verified results in window mode")
     parser.add_argument("task", nargs="*")
     args = parser.parse_args()
     load_environment()
+    if args.speak and not args.window:
+        parser.error("--speak requires --window.")
+    if args.window:
+        if args.task:
+            parser.error("Enter the task after selecting a window.")
+        from .window_session import run_window_session
+        run_window_session(speak=args.speak)
+        return
     if args.voice:
         if args.task:
             parser.error("--voice takes no typed task.")

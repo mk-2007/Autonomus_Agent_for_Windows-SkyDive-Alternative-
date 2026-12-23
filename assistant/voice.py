@@ -80,13 +80,13 @@ def clean_task(text):
 
 
 def voice_turn(*, env=None, record=capture, recognize=transcribe, execute=run_desktop,
-               ask=input, report=print, turn=None, read=None):
+               ask=input, report=print, turn=None, read=None, destination=None):
     env = os.environ if env is None else env
     provider = env.get("SPEECH_PROVIDER", "gemini")
     if provider not in ("gemini", "windows"):
         raise ValueError("Set SPEECH_PROVIDER to gemini or windows.")
     report("Audio destination: " + ("Google Gemini" if provider == "gemini" else "Windows local recognizer"))
-    report("Reviewed text goes to the " + env.get("PROVIDER", "gemini") + " desktop planner.")
+    report("Reviewed text goes to " + (destination or "the " + env.get("PROVIDER", "gemini") + " desktop planner") + ".")
     if turn:
         turn.state("Listening")
     audio = capture(turn=turn, report=report) if turn and record is capture else record()
