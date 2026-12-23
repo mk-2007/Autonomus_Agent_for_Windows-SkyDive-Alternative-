@@ -38,7 +38,7 @@ def escape_down():
 
 
 def run_session(task=None, *, ask=input, report=print, stopped=escape_down,
-                desktop=run_desktop, voice=voice_turn):
+                desktop=run_desktop, voice=voice_turn, redirect=True, voice_destination=None):
     """A successful one-shot invocation exits. An interrupted one accepts a redirect."""
     while True:
         turn = Turn(report=report)
@@ -74,7 +74,8 @@ def run_session(task=None, *, ask=input, report=print, stopped=escape_down,
         try:
             if task is None:
                 voice(execute=execute, ask=review, report=report, turn=turn,
-                      read=lambda fn, *args: interruptible_read(turn, fn, *args))
+                      read=lambda fn, *args: interruptible_read(turn, fn, *args),
+                      **({"destination": voice_destination} if voice_destination else {}))
             else:
                 execute(task)
             turn.check()
@@ -85,6 +86,10 @@ def run_session(task=None, *, ask=input, report=print, stopped=escape_down,
             finished.set()
             watcher.join()
         report("Stopped. " + ("Effects: " + " | ".join(turn.effects) if turn.effects else "No recorded effects."))
+        if not redirect:
+            while stopped():
+                sleep(0.02)
+            return
         replacement = clean_task(ask("Type a replacement, /voice to dictate, or Enter to finish: "))
         if not replacement:
             return
