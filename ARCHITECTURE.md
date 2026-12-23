@@ -39,4 +39,6 @@ Phase 3 assigns a fresh turn to each submitted task and replacement. A local Esc
 
 Interactive Notepad execution separates opening, editing and saving. Each operation locates the target document. Save checks the editor text before invoking the menu command. On interruption, the controller inspects the editor when available and reads the reserved file. The unattended Windows acceptance test stops after a real edit, checks the first file, then verifies a corrected document on disk.
 
+Phase 4 binds an interactive session to the chosen top-level window handle, process, app and title. The picker lists eligible Calculator and Notepad windows. Spoken and typed control requests share a local resolver. It matches one visible digit button or menu by observed name or automation ID. A brief nonactivating outline previews the control at its screen coordinates. Before invocation, the controller and native adapter recheck the window and control identity, visibility, enabled state and bounds. Calculator display text and Notepad menu expansion provide the verification result. Optional Windows speech synthesis reads that result.
+
 Additional providers implement the same planning contract. Keep transport failures distinct from invalid proposals so a malformed response cannot trigger execution or a provider switch.
