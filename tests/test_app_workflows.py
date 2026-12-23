@@ -17,6 +17,26 @@ ERASER = {"name": "Eraser", "id": "EraserTool", "rect": [40, 10, 30, 30]}
 
 
 class WorkflowTests(unittest.TestCase):
+    def test_voice_goal_discloses_planner_before_call_and_controls_stay_local(self):
+        answers = iter(["1", "/controls", "/voice", ""])
+        messages = []
+        def voice(**kwargs):
+            return kwargs["execute"]("goal: choose the drawing tool")
+        def planner(payload, instruction):
+            self.assertTrue(any("Planning with ollama" in m for m in messages))
+            self.assertEqual(json.loads(payload), {"goal": "choose the drawing tool", "app": "paint",
+                             "controls": [{"id": "PencilTool", "name": "Pencil"}]})
+            return "fixture", '{"steps":[{"action":"invoke","id":"PencilTool"}]}'
+        window = {"app": "paint", "title": "private document"}
+        with patch.dict(os.environ, {"PROVIDER": "ollama"}), patch("assistant.session.generate", side_effect=planner) as plan, \
+                patch("assistant.window_native.controls", return_value=[PENCIL]), \
+                patch("assistant.window_controls.highlight"), patch("assistant.window_native.invoke", return_value="Selected Pencil"):
+            run_window_session(ask=lambda _: next(answers), list_windows=lambda: [window], voice=voice,
+                               report=messages.append, stopped=lambda: False)
+        self.assertIn("Available controls: Pencil", messages)
+        self.assertIn("Selected Pencil", messages)
+        plan.assert_called_once()
+
     def test_entire_plan_rejected_before_first_action(self):
         for steps in [[], [{"id": "PencilTool", "action": "invoke"}, {"id": "other", "action": "invoke"}],
                       [{"id": "PencilTool", "action": "invoke"}] * 9,
