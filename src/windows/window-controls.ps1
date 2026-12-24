@@ -8,6 +8,8 @@ using System.Runtime.InteropServices;
 public static class DisplayCoordinates {
   [DllImport("user32.dll")] public static extern System.IntPtr SetThreadDpiAwarenessContext(System.IntPtr context);
   [DllImport("user32.dll")] public static extern bool IsIconic(System.IntPtr handle);
+  [DllImport("user32.dll")] public static extern bool SetForegroundWindow(System.IntPtr handle);
+  [DllImport("user32.dll")] public static extern System.IntPtr GetForegroundWindow();
 }
 '@
 $null = [DisplayCoordinates]::SetThreadDpiAwarenessContext([IntPtr](-4))
@@ -83,6 +85,26 @@ if ($req.operation -eq 'list') {
     return
 }
 $window = Resolve-Window
+if ($req.operation -eq 'activate') {
+    $handle = [IntPtr]([int64]$req.window.handle)
+    if ([DisplayCoordinates]::GetForegroundWindow() -ne $handle) {
+        $null = [DisplayCoordinates]::SetForegroundWindow($handle)
+        if ([DisplayCoordinates]::GetForegroundWindow() -ne $handle) {
+            # Some packaged apps expose the focus transition through their UIA provider.
+            try { $window.SetFocus() } catch [System.InvalidOperationException] {}
+        }
+    }
+    $deadline = [DateTime]::UtcNow.AddSeconds(2)
+    while ([DisplayCoordinates]::GetForegroundWindow() -ne $handle -and [DateTime]::UtcNow -lt $deadline) {
+        Start-Sleep -Milliseconds 50
+    }
+    $null = Resolve-Window
+    if ([DisplayCoordinates]::GetForegroundWindow() -ne $handle) {
+        throw 'Windows did not grant foreground focus to the selected window. Bring it forward and retry.'
+    }
+    'true'
+    return
+}
 if ($req.window.app -eq 'calculator') {
     $ids = @(0..9 | ForEach-Object { "num$($_)Button" })
     $type = [Windows.Automation.ControlType]::Button
@@ -96,11 +118,46 @@ if ($req.window.app -eq 'calculator') {
     $ids = @('File','Edit','View')
     $type = [Windows.Automation.ControlType]::MenuItem
 }
-if ($req.operation -eq 'controls') {
+if ($req.operation -in 'controls','snapshot') {
+    $state = switch ($req.window.app) {
+        'paint' { @{selected_tool=$null} }
+        'settings' { @{selected_category=$null} }
+        'notepad' { @{expanded_menu=$null} }
+        'calculator' { @{display=$null} }
+    }
     $items = @(foreach ($id in $ids) {
         $element = Find-Target $window $id
-        if ($element -and $element.Current.ControlType -eq $type) { Describe-Control $element }
+        if (!$element -or $element.Current.ControlType -ne $type) { continue }
+        Describe-Control $element
+        if ($req.operation -eq 'snapshot') {
+            switch ($req.window.app) {
+                'paint' {
+                    if ($element.GetCurrentPattern([Windows.Automation.TogglePattern]::Pattern).Current.ToggleState -eq 'On') {
+                        $state.selected_tool = $id
+                    }
+                }
+                'settings' {
+                    if ($element.GetCurrentPattern([Windows.Automation.SelectionItemPattern]::Pattern).Current.IsSelected) {
+                        $state.selected_category = $id
+                    }
+                }
+                'notepad' {
+                    if ($element.GetCurrentPattern([Windows.Automation.ExpandCollapsePattern]::Pattern).Current.ExpandCollapseState -eq 'Expanded') {
+                        $state.expanded_menu = $id
+                    }
+                }
+            }
+        }
     })
+    if ($req.operation -eq 'snapshot') {
+        if ($req.window.app -eq 'calculator') {
+            $result = Find-Target $window 'CalculatorResults'
+            if ($result) { $state.display = $result.Current.Name }
+        }
+        $null = Resolve-Window
+        ConvertTo-Json -InputObject @{controls=$items;state=$state} -Depth 5 -Compress
+        return
+    }
     ConvertTo-Json -InputObject $items -Depth 4 -Compress
     return
 }

@@ -22,5 +22,15 @@ def controls(window):
     return _request("controls", window=window)
 
 
+def snapshot(window):
+    """Read available controls and the supported app-specific state in one request."""
+    return _request("snapshot", window=window)
+
+
+def activate(window):
+    """Bring the selected window forward and verify its foreground handle."""
+    return _request("activate", window=window)
+
+
 def invoke(window, control):
     return _request("invoke", window=window, control=control)
