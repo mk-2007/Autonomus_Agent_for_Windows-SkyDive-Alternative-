@@ -70,6 +70,18 @@ In Paint, say **“hover over Pencil then select Eraser.”** The pointer moves 
 
 In Settings, try **“goal: visit Gaming then return to System.”** The explicit `goal` prefix enables the configured Gemini or Ollama planner for this turn. It receives the goal, app ID, and available control names and IDs. The agent displays the plan and performs up to eight hover or invoke steps in the selected window. It checks each result before continuing and stops if a target changes or verification fails. Press Esc to interrupt. Goals are limited to the controls the adapter exposes, so selecting a Paint tool and drawing on its canvas are different capabilities.
 
+### One goal across selected apps
+
+Open two to four supported windows, then run:
+
+```powershell
+.\.venv\Scripts\python.exe -X utf8 -m assistant --workspace
+```
+
+Select windows by number, for example `1,2`. Enter `/voice`, hold F8, speak one goal, and review the transcript. With Calculator and Paint selected, try **“Press seven in Calculator, then select Pencil in Paint once the display ends in seven.”** You can also enter the goal as text. Use `/windows` to choose a different set, Esc to stop a running goal, or Enter at the goal prompt to finish.
+
+Workspace mode needs a configured Gemini or Ollama planner. Each decision receives the goal, selected app aliases, visible supported control IDs and names, supported state and verified action history. State includes the Calculator display, selected Paint tool, selected Settings category or expanded Notepad menu. Window titles and screen coordinates stay local. The agent chooses one step at a time, checks that Windows granted focus, and reads the workspace again before deciding what comes next. A goal can use up to eight control actions.
+
 ### Desktop model settings
 
 | Setting | Default | Purpose |
@@ -111,5 +123,7 @@ Set `TEST_WINDOWS_SPEECH=1` to include a synthesized English command through the
 Set `TEST_WINDOW_CONTROLS=1` to exercise the selected-window session with a new Calculator window and a test document in Notepad. The test uses Windows speech synthesis and recognition, previews each real target, and checks the Calculator display and File menu state.
 
 Set `TEST_APP_WORKFLOWS=1` to include the real Paint and Settings check. It uses Windows speech recognition and a fixture goal planner, moves the pointer, changes the active Paint tool and navigates Settings categories.
+
+Set `TEST_WORKSPACE_GOALS=1` for the cross-app voice acceptance test. It opens fresh Calculator and Paint windows, uses local speech recognition and a deterministic fixture planner, and checks both apps' final state. Offline tests also simulate an external display change during activation and verify that the old decision is discarded.
 
 The architecture document describes the provider boundary, action validation, Windows execution and acceptance criteria for subsequent milestones. [Architecture and roadmap](ARCHITECTURE.md)
