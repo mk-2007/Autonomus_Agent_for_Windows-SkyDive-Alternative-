@@ -97,6 +97,19 @@ class WorkflowTests(unittest.TestCase):
             [Console]::Write([Convert]::ToBase64String($s.ToArray()))
         """]))
         choices = []
+        # A narrow Settings window collapses its navigation pane. The fixture
+        # exercises visible category controls in the expanded desktop layout.
+        settings = next(w for w in list_windows() if w["app"] == "settings")
+        window_pattern = f"""
+            Add-Type -AssemblyName UIAutomationClient
+            $w = [Windows.Automation.AutomationElement]::FromHandle([IntPtr]{int(settings["handle"])})
+            if ($w.Current.ProcessId -ne {int(settings["pid"])}) {{ throw 'Settings window changed' }}
+            $p = $w.GetCurrentPattern([Windows.Automation.WindowPattern]::Pattern)
+        """
+        prior = powershell(["-Command", window_pattern + "$p.Current.WindowVisualState.ToString()"]).strip()
+        if prior == "Normal":
+            self.addCleanup(powershell, ["-Command", window_pattern + "$p.SetWindowVisualState('Normal')"])
+            powershell(["-Command", window_pattern + "$p.SetWindowVisualState('Maximized')"])
         def windows():
             choices[:] = list_windows()
             return choices

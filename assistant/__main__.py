@@ -30,12 +30,19 @@ def main():
     modes.add_argument("--save", action="store_true", help="offer to save the preview")
     modes.add_argument("--voice", action="store_true", help="hold F8 to dictate and review a desktop task")
     modes.add_argument("--window", action="store_true", help="select a window for typed and spoken commands")
-    parser.add_argument("--speak", action="store_true", help="speak verified results in window mode")
+    modes.add_argument("--workspace", action="store_true", help="select multiple windows for one spoken or typed goal")
+    parser.add_argument("--speak", action="store_true", help="speak verified results in window or workspace mode")
     parser.add_argument("task", nargs="*")
     args = parser.parse_args()
     load_environment()
-    if args.speak and not args.window:
-        parser.error("--speak requires --window.")
+    if args.speak and not (args.window or args.workspace):
+        parser.error("--speak requires --window or --workspace.")
+    if args.workspace:
+        if args.task:
+            parser.error("Enter the goal after selecting the workspace windows.")
+        from .workspace_session import run_workspace_session
+        run_workspace_session(speak=args.speak)
+        return
     if args.window:
         if args.task:
             parser.error("Enter the task after selecting a window.")
