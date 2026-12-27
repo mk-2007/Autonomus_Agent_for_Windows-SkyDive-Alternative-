@@ -9,6 +9,7 @@ public static class DisplayCoordinates {
   [DllImport("user32.dll")] public static extern System.IntPtr SetThreadDpiAwarenessContext(System.IntPtr context);
   [DllImport("user32.dll")] public static extern bool IsIconic(System.IntPtr handle);
   [DllImport("user32.dll")] public static extern bool SetForegroundWindow(System.IntPtr handle);
+  [DllImport("user32.dll")] public static extern void SwitchToThisWindow(System.IntPtr handle, bool altTab);
   [DllImport("user32.dll")] public static extern System.IntPtr GetForegroundWindow();
 }
 '@
@@ -92,6 +93,9 @@ if ($req.operation -eq 'activate') {
         if ([DisplayCoordinates]::GetForegroundWindow() -ne $handle) {
             # Some packaged apps expose the focus transition through their UIA provider.
             try { $window.SetFocus() } catch [System.InvalidOperationException] {}
+            if ([DisplayCoordinates]::GetForegroundWindow() -ne $handle) {
+                [DisplayCoordinates]::SwitchToThisWindow($handle, $true)
+            }
         }
     }
     $deadline = [DateTime]::UtcNow.AddSeconds(2)
