@@ -11,5 +11,7 @@ notes/
 coverage/
 *.log
 __pycache__/
+.rust-tools/
+native/target/
 .venv/
 *.py[cod]
