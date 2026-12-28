@@ -2,7 +2,7 @@
 
 import ctypes
 import os
-from concurrent.futures import Future, wait
+from concurrent.futures import Future
 from threading import Event, Thread
 from time import sleep
 
@@ -26,10 +26,12 @@ def interruptible_read(turn, read, *args):
         else:
             result.set_result(value)
 
-    Thread(target=work, daemon=True).start()
-    while not wait([result], timeout=0.05).done:
+    ready = Event()
+    result.add_done_callback(lambda _: ready.set())
+    with turn.wake_on_cancel(ready):
+        Thread(target=work, daemon=True).start()
+        ready.wait()
         turn.check()
-    turn.check()
     return result.result()
 
 

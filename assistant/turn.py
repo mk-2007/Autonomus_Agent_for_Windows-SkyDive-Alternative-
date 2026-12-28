@@ -1,5 +1,6 @@
 """Cancellation and effect tracking for one desktop request."""
 
+from contextlib import contextmanager
 from threading import RLock
 from uuid import uuid4
 
@@ -13,6 +14,7 @@ class Turn:
         self.id = uuid4().hex
         self._lock = RLock()
         self._cancelled = False
+        self._waiters = set()
         self._effects = []
         self._report = report
         self._in_flight = None
@@ -33,6 +35,8 @@ class Turn:
             if self._cancelled:
                 return
             self._cancelled = True
+            for waiter in self._waiters:
+                waiter.set()
             self.status = "Stopped"
             if self._in_flight:
                 self._report("Stop requested during: " + self._in_flight)
@@ -40,6 +44,17 @@ class Turn:
     def check(self):
         if self.cancelled:
             raise TurnCancelled("Turn stopped.")
+
+    @contextmanager
+    def wake_on_cancel(self, event):
+        with self._lock:
+            self.check()
+            self._waiters.add(event)
+        try:
+            yield
+        finally:
+            with self._lock:
+                self._waiters.discard(event)
 
     def state(self, label):
         with self._lock:
