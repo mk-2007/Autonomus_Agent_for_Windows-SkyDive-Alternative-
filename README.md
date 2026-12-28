@@ -110,6 +110,18 @@ Gemini receives the request text and, in desktop mode, the IDs of supported apps
 
 ## Development
 
+### Native Windows accessibility
+
+With the stable Rust MSVC toolchain and Visual Studio C++ build tools installed, build the optional Paint reader from the repository root:
+
+```powershell
+cargo build --release --locked --manifest-path native/Cargo.toml
+```
+
+The assistant automatically uses the release executable for Paint control lists and snapshots. Without the executable it uses the PowerShell reader. Both return control names, identifiers and screen rectangles, and snapshots also report the selected tool. A native read error stops that operation so the agent can report a changed or unavailable window.
+
+Python coordinates voice, model calls and turn cancellation. A stop signal wakes a waiting inference turn immediately. An already admitted Windows action may still finish. Future native work should prioritize Windows accessibility reads and interrupt delivery that can be measured through the voice workflow.
+
 Run `py -3 -X utf8 -m unittest discover -s tests -v` for the offline regression suite. For the real Notepad integration test, run the following in an interactive Windows session. It uses a fixture model, leaves its document open under `notes/`, and verifies multiline Unicode text on disk.
 
 ```powershell
