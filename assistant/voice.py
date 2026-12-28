@@ -34,8 +34,6 @@ def capture(*, pressed=None, stream=None, pause=time.sleep, report=print, turn=N
 
     def cancelled():
         if turn:
-            if pressed(0x1B):
-                turn.cancel()
             turn.check()
             return False
         return pressed(0x1B)

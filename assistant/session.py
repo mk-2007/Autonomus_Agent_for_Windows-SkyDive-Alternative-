@@ -1,12 +1,11 @@
 """Interactive interruption at action boundaries for a desktop or voice request."""
 
-import ctypes
-import os
 from concurrent.futures import Future
 from threading import Event, Thread
 from time import sleep
 
 from .desktop import run_desktop
+from .escape import escape_down, watch_escape
 from .provider import generate
 from .turn import Turn, TurnCancelled
 from .voice import clean_task, voice_turn
@@ -35,16 +34,11 @@ def interruptible_read(turn, read, *args):
     return result.result()
 
 
-def escape_down():
-    return os.name == "nt" and bool(ctypes.windll.user32.GetAsyncKeyState(0x1B) & 0x8000)
-
-
-def run_session(task=None, *, ask=input, report=print, stopped=escape_down,
+def run_session(task=None, *, ask=input, report=print, stopped=None,
                 desktop=run_desktop, voice=voice_turn, redirect=True, voice_destination=None):
     """A successful one-shot invocation exits. An interrupted one accepts a redirect."""
     while True:
         turn = Turn(report=report)
-        finished = Event()
         awaiting_input = Event()
 
         def review(prompt):
@@ -57,13 +51,10 @@ def run_session(task=None, *, ask=input, report=print, stopped=escape_down,
             finally:
                 awaiting_input.clear()
 
-        def watch():
-            while not finished.wait(0.02):
-                if stopped():
-                    turn.cancel()
-                    if awaiting_input.is_set():
-                        report("Stopped. Press Enter to leave this prompt and enter a replacement.")
-                    return
+        def stop():
+            turn.cancel()
+            if awaiting_input.is_set():
+                report("Stopped. Press Enter to leave this prompt and enter a replacement.")
 
         def execute(command):
             def plan(*args):
@@ -71,32 +62,30 @@ def run_session(task=None, *, ask=input, report=print, stopped=escape_down,
             desktop(command, turn=turn, plan=plan, report=report)
 
         report("Esc stops this task. After stopping, you can type or speak a correction.")
-        watcher = Thread(target=watch, daemon=True)
-        watcher.start()
         try:
-            if task is None:
-                voice(execute=execute, ask=review, report=report, turn=turn,
-                      read=lambda fn, *args: interruptible_read(turn, fn, *args),
-                      **({"destination": voice_destination} if voice_destination else {}))
-            else:
-                execute(task)
+            with watch_escape(stop, report, stopped):
+                turn.check()
+                if task is None:
+                    voice(execute=execute, ask=review, report=report, turn=turn,
+                          read=lambda fn, *args: interruptible_read(turn, fn, *args),
+                          **({"destination": voice_destination} if voice_destination else {}))
+                else:
+                    execute(task)
             turn.check()
             return
         except TurnCancelled:
             turn.cancel()
-        finally:
-            finished.set()
-            watcher.join()
         report("Stopped. " + ("Effects: " + " | ".join(turn.effects) if turn.effects else "No recorded effects."))
+        key_down = stopped or escape_down
         if not redirect:
-            while stopped():
+            while key_down():
                 sleep(0.02)
             return
         replacement = clean_task(ask("Type a replacement, /voice to dictate, or Enter to finish: "))
         if not replacement:
             return
-        if stopped():
+        if key_down():
             report("Release Esc to begin the replacement task.")
-            while stopped():
+            while key_down():
                 sleep(0.02)
         task = None if replacement.casefold() == "/voice" else replacement

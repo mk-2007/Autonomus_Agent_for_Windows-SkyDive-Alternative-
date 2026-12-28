@@ -4,7 +4,7 @@ import subprocess
 import os
 
 from .desktop import powershell
-from .session import escape_down, run_session
+from .session import run_session
 from .voice import clean_task, voice_turn
 from .window_controls import GOAL_PREFIX
 
@@ -37,7 +37,7 @@ def pick_window(windows, ask, report):
 
 
 def run_window_session(*, ask=input, report=print, list_windows=None, execute=None, voice=voice_turn,
-                       stopped=escape_down, speak=False, announce=speak_verified):
+                       stopped=None, speak=False, announce=speak_verified):
     if list_windows is None:
         from .window_native import list_windows
     if execute is None:
