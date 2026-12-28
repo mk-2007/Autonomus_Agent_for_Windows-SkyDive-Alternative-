@@ -1,3 +1,5 @@
+mod escape;
+
 use serde::Deserialize;
 use serde_json::{json, Value};
 use std::{error::Error, io, path::Path};
@@ -101,6 +103,13 @@ unsafe fn observe(req: &Request) -> Result<Value> {
 }
 
 fn run() -> Result<()> {
+    if let Some(command) = std::env::args_os().nth(1) {
+        return if command == "watch-esc" {
+            escape::watch()
+        } else {
+            Err("Unknown native command.".into())
+        };
+    }
     let req = serde_json::from_reader(io::stdin().lock())?;
     unsafe {
         if SetThreadDpiAwarenessContext(DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2).is_invalid() { return Err(io::Error::last_os_error().into()); }
