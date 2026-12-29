@@ -110,9 +110,11 @@ Gemini receives the request text and, in desktop mode, the IDs of supported apps
 
 ## Development
 
-### Native Windows accessibility
+Agents joining the project can start with the [handoff notes](docs/agents/CONTEXT.md) and [project graph](docs/agents/PROJECT_GRAPH.md). The graph includes a machine-readable inventory of all tracked files and their local dependencies.
 
-With the stable Rust MSVC toolchain and Visual Studio C++ build tools installed, build the optional Paint reader from the repository root:
+### Native Windows accessibility and Esc
+
+With the stable Rust MSVC toolchain and Visual Studio C++ build tools installed, build the native helper from the repository root:
 
 ```powershell
 cargo build --release --locked --manifest-path native/Cargo.toml
@@ -120,7 +122,27 @@ cargo build --release --locked --manifest-path native/Cargo.toml
 
 The assistant automatically uses the release executable for Paint control lists and snapshots. Without the executable it uses the PowerShell reader. Both return control names, identifiers and screen rectangles, and snapshots also report the selected tool. A native read error stops that operation so the agent can report a changed or unavailable window.
 
-Python coordinates voice, model calls and turn cancellation. A stop signal wakes a waiting inference turn immediately. An already admitted Windows action may still finish. Future native work should prioritize Windows accessibility reads and interrupt delivery that can be measured through the voice workflow.
+Desktop, voice, selected-window and workspace turns use the release executable to listen for Esc across applications. The listener passes the key through to the foreground app. Rebuild the executable after updating from the Paint-only release. A source checkout without a release executable uses the Python polling listener.
+
+During inference, Esc releases the waiting turn and discards any late model result. During a Windows action, Esc blocks the next action. The session waits for the current operation to finish and accounts for its effects before accepting a replacement.
+
+To measure both paths on an interactive Windows desktop, close any open menus and let the benchmark control its new Paint window. Run the two commands separately:
+
+```powershell
+py -3 -m benchmarks.escape_latency --samples 5 --backend native
+py -3 -m benchmarks.escape_latency --samples 5 --backend poll
+```
+
+Each sample starts its clock immediately before injecting Esc. The output gives elapsed milliseconds until the turn receives cancellation (`cancel_ms`), the controller observes the stop (`stopped_ms`), and the session returns (`returned_ms`). Paint samples also report when the admitted tool selection returns (`action_finish_ms`) and verify the selected tool. The benchmark holds Esc for 50 ms so both listeners can see it. Session return includes waiting for key release. The model fixture blocks locally and consumes no API quota.
+
+Medians from five trials per scenario and backend on the development PC, in milliseconds:
+
+| Work in progress | Listener | Cancellation received | Controller stopped | Session returned |
+| --- | --- | ---: | ---: | ---: |
+| Blocked model call | Rust hook | 1.19 | 1.63 | 66.16 |
+| Blocked model call | Python polling | 10.89 | 11.10 | 67.21 |
+| Paint tool selection | Rust hook | 0.79 | 1324.54 | 1325.15 |
+| Paint tool selection | Python polling | 10.20 | 1346.28 | 1346.49 |
 
 Run `py -3 -X utf8 -m unittest discover -s tests -v` for the offline regression suite. For the real Notepad integration test, run the following in an interactive Windows session. It uses a fixture model, leaves its document open under `notes/`, and verifies multiline Unicode text on disk.
 

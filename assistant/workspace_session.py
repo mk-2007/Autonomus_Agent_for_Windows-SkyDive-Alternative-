@@ -3,7 +3,7 @@
 import os
 import subprocess
 
-from .session import escape_down, run_session
+from .session import run_session
 from .voice import clean_task, voice_turn
 from .window_native import list_windows as native_list_windows
 from .window_session import speak_verified
@@ -31,7 +31,7 @@ def pick_windows(windows, ask, report):
 
 
 def run_workspace_session(*, ask=input, report=print, list_windows=None, execute=None, voice=voice_turn,
-                          stopped=escape_down, speak=False, announce=speak_verified):
+                          stopped=None, speak=False, announce=speak_verified):
     list_windows = list_windows or native_list_windows
     if execute is None:
         from .cross_app import run_cross_goal as execute

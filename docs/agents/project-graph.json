@@ -1,0 +1,770 @@
+{
+  "scope": "Git-tracked files, static local imports and selected runtime bindings",
+  "files": [
+    {
+      "path": ".env.example"
+    },
+    {
+      "path": ".gitignore"
+    },
+    {
+      "path": "ARCHITECTURE.md"
+    },
+    {
+      "path": "README.md"
+    },
+    {
+      "path": "assistant/__init__.py",
+      "definitions": []
+    },
+    {
+      "path": "assistant/__main__.py",
+      "definitions": [
+        "load_environment",
+        "main"
+      ]
+    },
+    {
+      "path": "assistant/cross_app.py",
+      "definitions": [
+        "check_evidence",
+        "observe",
+        "run_cross_goal"
+      ]
+    },
+    {
+      "path": "assistant/desktop.py",
+      "definitions": [
+        "_create_file",
+        "edit_notepad",
+        "launch",
+        "note_text",
+        "observe",
+        "powershell",
+        "run_desktop",
+        "save_note",
+        "write_in_notepad"
+      ]
+    },
+    {
+      "path": "assistant/escape.py",
+      "definitions": [
+        "_native_listener",
+        "escape_down",
+        "watch_escape"
+      ]
+    },
+    {
+      "path": "assistant/notepad_stages.py",
+      "definitions": [
+        "staged_edit"
+      ]
+    },
+    {
+      "path": "assistant/provider.py",
+      "definitions": [
+        "NoRedirect",
+        "ProviderError",
+        "gemini_content",
+        "generate",
+        "request"
+      ]
+    },
+    {
+      "path": "assistant/session.py",
+      "definitions": [
+        "interruptible_read",
+        "run_session"
+      ]
+    },
+    {
+      "path": "assistant/speech.py",
+      "definitions": [
+        "transcribe",
+        "windows_transcript"
+      ]
+    },
+    {
+      "path": "assistant/turn.py",
+      "definitions": [
+        "Turn",
+        "TurnCancelled"
+      ]
+    },
+    {
+      "path": "assistant/voice.py",
+      "definitions": [
+        "capture",
+        "clean_task",
+        "voice_turn"
+      ]
+    },
+    {
+      "path": "assistant/window_controls.py",
+      "definitions": [
+        "build_steps",
+        "highlight",
+        "resolve",
+        "run_window_task"
+      ]
+    },
+    {
+      "path": "assistant/window_native.py",
+      "definitions": [
+        "_request",
+        "activate",
+        "controls",
+        "invoke",
+        "list_windows",
+        "snapshot"
+      ]
+    },
+    {
+      "path": "assistant/window_session.py",
+      "definitions": [
+        "pick_window",
+        "run_window_session",
+        "speak_verified"
+      ]
+    },
+    {
+      "path": "assistant/workspace_session.py",
+      "definitions": [
+        "pick_windows",
+        "run_workspace_session"
+      ]
+    },
+    {
+      "path": "benchmarks/escape_latency.py",
+      "definitions": [
+        "main",
+        "new_paint_window",
+        "trial"
+      ]
+    },
+    {
+      "path": "docs/agents/CONTEXT.md"
+    },
+    {
+      "path": "docs/agents/PROJECT_GRAPH.md"
+    },
+    {
+      "path": "docs/agents/project-graph.json"
+    },
+    {
+      "path": "native/Cargo.lock"
+    },
+    {
+      "path": "native/Cargo.toml"
+    },
+    {
+      "path": "native/src/escape.rs",
+      "definitions": [
+        "keyboard_hook",
+        "watch",
+        "wait_for_escape"
+      ]
+    },
+    {
+      "path": "native/src/main.rs",
+      "definitions": [
+        "validate",
+        "observe",
+        "run",
+        "main"
+      ]
+    },
+    {
+      "path": "package.json"
+    },
+    {
+      "path": "requirements-voice.txt"
+    },
+    {
+      "path": "src/windows/edit-notepad.ps1",
+      "definitions": [
+        "Find-Control",
+        "Find-Window",
+        "Assert-Selected",
+        "Normalize-Lines"
+      ]
+    },
+    {
+      "path": "src/windows/transcribe.ps1",
+      "definitions": []
+    },
+    {
+      "path": "src/windows/window-controls.ps1",
+      "definitions": [
+        "App-Id",
+        "Find-Target",
+        "Describe-Control",
+        "Resolve-Window"
+      ]
+    },
+    {
+      "path": "tests/test_app_workflows.py",
+      "definitions": [
+        "WorkflowTests"
+      ]
+    },
+    {
+      "path": "tests/test_cli.py",
+      "definitions": [
+        "CliTests",
+        "OllamaFixture"
+      ]
+    },
+    {
+      "path": "tests/test_cross_app.py",
+      "definitions": [
+        "CrossAppTests"
+      ]
+    },
+    {
+      "path": "tests/test_desktop.py",
+      "definitions": [
+        "DesktopTests",
+        "planner"
+      ]
+    },
+    {
+      "path": "tests/test_interrupt_live.py",
+      "definitions": [
+        "NotepadInterruptionTests"
+      ]
+    },
+    {
+      "path": "tests/test_native_interrupt.py",
+      "definitions": [
+        "NativeInterruptTests"
+      ]
+    },
+    {
+      "path": "tests/test_notepad_stages.py",
+      "definitions": [
+        "NotepadStageTests"
+      ]
+    },
+    {
+      "path": "tests/test_provider.py",
+      "definitions": [
+        "ProviderTests"
+      ]
+    },
+    {
+      "path": "tests/test_session.py",
+      "definitions": [
+        "SessionTests"
+      ]
+    },
+    {
+      "path": "tests/test_turn.py",
+      "definitions": [
+        "TurnTests"
+      ]
+    },
+    {
+      "path": "tests/test_voice.py",
+      "definitions": [
+        "CaptureTests",
+        "RecognitionTests",
+        "TurnTests"
+      ]
+    },
+    {
+      "path": "tests/test_voice_live.py",
+      "definitions": [
+        "LiveVoiceTest",
+        "WindowsSpeechTest"
+      ]
+    },
+    {
+      "path": "tests/test_window_controls.py",
+      "definitions": [
+        "WindowControlTests"
+      ]
+    },
+    {
+      "path": "tests/test_window_session.py",
+      "definitions": [
+        "WindowSessionTests"
+      ]
+    },
+    {
+      "path": "tests/test_workspace_live.py",
+      "definitions": [
+        "WorkspaceLiveTests"
+      ]
+    },
+    {
+      "path": "tests/test_workspace_session.py",
+      "definitions": [
+        "WorkspaceSessionTests"
+      ]
+    },
+    {
+      "path": "tools/project_graph.py",
+      "definitions": [
+        "build"
+      ]
+    }
+  ],
+  "edges": [
+    {
+      "from": "assistant/__main__.py",
+      "relation": "imports",
+      "to": "assistant/desktop.py"
+    },
+    {
+      "from": "assistant/__main__.py",
+      "relation": "imports",
+      "to": "assistant/provider.py"
+    },
+    {
+      "from": "assistant/__main__.py",
+      "relation": "imports",
+      "to": "assistant/session.py"
+    },
+    {
+      "from": "assistant/__main__.py",
+      "relation": "imports",
+      "to": "assistant/window_session.py"
+    },
+    {
+      "from": "assistant/__main__.py",
+      "relation": "imports",
+      "to": "assistant/workspace_session.py"
+    },
+    {
+      "from": "assistant/cross_app.py",
+      "relation": "imports",
+      "to": "assistant/__init__.py"
+    },
+    {
+      "from": "assistant/cross_app.py",
+      "relation": "imports",
+      "to": "assistant/window_controls.py"
+    },
+    {
+      "from": "assistant/cross_app.py",
+      "relation": "imports",
+      "to": "assistant/window_native.py"
+    },
+    {
+      "from": "assistant/desktop.py",
+      "relation": "imports",
+      "to": "assistant/notepad_stages.py"
+    },
+    {
+      "from": "assistant/desktop.py",
+      "relation": "imports",
+      "to": "assistant/provider.py"
+    },
+    {
+      "from": "assistant/desktop.py",
+      "relation": "imports",
+      "to": "assistant/turn.py"
+    },
+    {
+      "from": "assistant/desktop.py",
+      "relation": "uses script",
+      "to": "src/windows/edit-notepad.ps1"
+    },
+    {
+      "from": "assistant/escape.py",
+      "relation": "imports",
+      "to": "assistant/window_native.py"
+    },
+    {
+      "from": "assistant/escape.py",
+      "relation": "spawns watch-esc",
+      "to": "native/src/escape.rs"
+    },
+    {
+      "from": "assistant/notepad_stages.py",
+      "relation": "imports",
+      "to": "assistant/turn.py"
+    },
+    {
+      "from": "assistant/notepad_stages.py",
+      "relation": "uses script",
+      "to": "src/windows/edit-notepad.ps1"
+    },
+    {
+      "from": "assistant/session.py",
+      "relation": "imports",
+      "to": "assistant/desktop.py"
+    },
+    {
+      "from": "assistant/session.py",
+      "relation": "imports",
+      "to": "assistant/escape.py"
+    },
+    {
+      "from": "assistant/session.py",
+      "relation": "imports",
+      "to": "assistant/provider.py"
+    },
+    {
+      "from": "assistant/session.py",
+      "relation": "imports",
+      "to": "assistant/turn.py"
+    },
+    {
+      "from": "assistant/session.py",
+      "relation": "imports",
+      "to": "assistant/voice.py"
+    },
+    {
+      "from": "assistant/speech.py",
+      "relation": "imports",
+      "to": "assistant/desktop.py"
+    },
+    {
+      "from": "assistant/speech.py",
+      "relation": "imports",
+      "to": "assistant/provider.py"
+    },
+    {
+      "from": "assistant/speech.py",
+      "relation": "uses script",
+      "to": "src/windows/transcribe.ps1"
+    },
+    {
+      "from": "assistant/voice.py",
+      "relation": "imports",
+      "to": "assistant/desktop.py"
+    },
+    {
+      "from": "assistant/voice.py",
+      "relation": "imports",
+      "to": "assistant/speech.py"
+    },
+    {
+      "from": "assistant/window_controls.py",
+      "relation": "imports",
+      "to": "assistant/__init__.py"
+    },
+    {
+      "from": "assistant/window_controls.py",
+      "relation": "imports",
+      "to": "assistant/provider.py"
+    },
+    {
+      "from": "assistant/window_controls.py",
+      "relation": "imports",
+      "to": "assistant/window_native.py"
+    },
+    {
+      "from": "assistant/window_native.py",
+      "relation": "imports",
+      "to": "assistant/desktop.py"
+    },
+    {
+      "from": "assistant/window_native.py",
+      "relation": "spawns Paint reader",
+      "to": "native/src/main.rs"
+    },
+    {
+      "from": "assistant/window_native.py",
+      "relation": "uses script",
+      "to": "src/windows/window-controls.ps1"
+    },
+    {
+      "from": "assistant/window_session.py",
+      "relation": "imports",
+      "to": "assistant/desktop.py"
+    },
+    {
+      "from": "assistant/window_session.py",
+      "relation": "imports",
+      "to": "assistant/session.py"
+    },
+    {
+      "from": "assistant/window_session.py",
+      "relation": "imports",
+      "to": "assistant/voice.py"
+    },
+    {
+      "from": "assistant/window_session.py",
+      "relation": "imports",
+      "to": "assistant/window_controls.py"
+    },
+    {
+      "from": "assistant/window_session.py",
+      "relation": "imports",
+      "to": "assistant/window_native.py"
+    },
+    {
+      "from": "assistant/workspace_session.py",
+      "relation": "imports",
+      "to": "assistant/cross_app.py"
+    },
+    {
+      "from": "assistant/workspace_session.py",
+      "relation": "imports",
+      "to": "assistant/session.py"
+    },
+    {
+      "from": "assistant/workspace_session.py",
+      "relation": "imports",
+      "to": "assistant/voice.py"
+    },
+    {
+      "from": "assistant/workspace_session.py",
+      "relation": "imports",
+      "to": "assistant/window_native.py"
+    },
+    {
+      "from": "assistant/workspace_session.py",
+      "relation": "imports",
+      "to": "assistant/window_session.py"
+    },
+    {
+      "from": "benchmarks/escape_latency.py",
+      "relation": "imports",
+      "to": "assistant/__init__.py"
+    },
+    {
+      "from": "benchmarks/escape_latency.py",
+      "relation": "imports",
+      "to": "assistant/session.py"
+    },
+    {
+      "from": "benchmarks/escape_latency.py",
+      "relation": "imports",
+      "to": "assistant/turn.py"
+    },
+    {
+      "from": "benchmarks/escape_latency.py",
+      "relation": "imports",
+      "to": "assistant/window_native.py"
+    },
+    {
+      "from": "native/Cargo.toml",
+      "relation": "builds",
+      "to": "native/src/main.rs"
+    },
+    {
+      "from": "native/Cargo.toml",
+      "relation": "locks dependencies with",
+      "to": "native/Cargo.lock"
+    },
+    {
+      "from": "native/src/main.rs",
+      "relation": "dispatches watch-esc",
+      "to": "native/src/escape.rs"
+    },
+    {
+      "from": "package.json",
+      "relation": "starts",
+      "to": "assistant/__main__.py"
+    },
+    {
+      "from": "tests/test_app_workflows.py",
+      "relation": "imports",
+      "to": "assistant/desktop.py"
+    },
+    {
+      "from": "tests/test_app_workflows.py",
+      "relation": "imports",
+      "to": "assistant/turn.py"
+    },
+    {
+      "from": "tests/test_app_workflows.py",
+      "relation": "imports",
+      "to": "assistant/voice.py"
+    },
+    {
+      "from": "tests/test_app_workflows.py",
+      "relation": "imports",
+      "to": "assistant/window_controls.py"
+    },
+    {
+      "from": "tests/test_app_workflows.py",
+      "relation": "imports",
+      "to": "assistant/window_native.py"
+    },
+    {
+      "from": "tests/test_app_workflows.py",
+      "relation": "imports",
+      "to": "assistant/window_session.py"
+    },
+    {
+      "from": "tests/test_cross_app.py",
+      "relation": "imports",
+      "to": "assistant/cross_app.py"
+    },
+    {
+      "from": "tests/test_cross_app.py",
+      "relation": "imports",
+      "to": "assistant/turn.py"
+    },
+    {
+      "from": "tests/test_desktop.py",
+      "relation": "imports",
+      "to": "assistant/desktop.py"
+    },
+    {
+      "from": "tests/test_interrupt_live.py",
+      "relation": "imports",
+      "to": "assistant/__init__.py"
+    },
+    {
+      "from": "tests/test_interrupt_live.py",
+      "relation": "imports",
+      "to": "assistant/desktop.py"
+    },
+    {
+      "from": "tests/test_interrupt_live.py",
+      "relation": "imports",
+      "to": "assistant/turn.py"
+    },
+    {
+      "from": "tests/test_native_interrupt.py",
+      "relation": "imports",
+      "to": "assistant/escape.py"
+    },
+    {
+      "from": "tests/test_native_interrupt.py",
+      "relation": "imports",
+      "to": "assistant/turn.py"
+    },
+    {
+      "from": "tests/test_native_interrupt.py",
+      "relation": "imports",
+      "to": "assistant/voice.py"
+    },
+    {
+      "from": "tests/test_notepad_stages.py",
+      "relation": "imports",
+      "to": "assistant/notepad_stages.py"
+    },
+    {
+      "from": "tests/test_notepad_stages.py",
+      "relation": "imports",
+      "to": "assistant/turn.py"
+    },
+    {
+      "from": "tests/test_provider.py",
+      "relation": "imports",
+      "to": "assistant/provider.py"
+    },
+    {
+      "from": "tests/test_session.py",
+      "relation": "imports",
+      "to": "assistant/session.py"
+    },
+    {
+      "from": "tests/test_session.py",
+      "relation": "imports",
+      "to": "assistant/voice.py"
+    },
+    {
+      "from": "tests/test_turn.py",
+      "relation": "imports",
+      "to": "assistant/desktop.py"
+    },
+    {
+      "from": "tests/test_turn.py",
+      "relation": "imports",
+      "to": "assistant/turn.py"
+    },
+    {
+      "from": "tests/test_voice.py",
+      "relation": "imports",
+      "to": "assistant/provider.py"
+    },
+    {
+      "from": "tests/test_voice.py",
+      "relation": "imports",
+      "to": "assistant/speech.py"
+    },
+    {
+      "from": "tests/test_voice.py",
+      "relation": "imports",
+      "to": "assistant/voice.py"
+    },
+    {
+      "from": "tests/test_voice_live.py",
+      "relation": "imports",
+      "to": "assistant/desktop.py"
+    },
+    {
+      "from": "tests/test_voice_live.py",
+      "relation": "imports",
+      "to": "assistant/speech.py"
+    },
+    {
+      "from": "tests/test_voice_live.py",
+      "relation": "imports",
+      "to": "assistant/voice.py"
+    },
+    {
+      "from": "tests/test_window_controls.py",
+      "relation": "imports",
+      "to": "assistant/turn.py"
+    },
+    {
+      "from": "tests/test_window_controls.py",
+      "relation": "imports",
+      "to": "assistant/window_controls.py"
+    },
+    {
+      "from": "tests/test_window_session.py",
+      "relation": "imports",
+      "to": "assistant/desktop.py"
+    },
+    {
+      "from": "tests/test_window_session.py",
+      "relation": "imports",
+      "to": "assistant/voice.py"
+    },
+    {
+      "from": "tests/test_window_session.py",
+      "relation": "imports",
+      "to": "assistant/window_native.py"
+    },
+    {
+      "from": "tests/test_window_session.py",
+      "relation": "imports",
+      "to": "assistant/window_session.py"
+    },
+    {
+      "from": "tests/test_workspace_live.py",
+      "relation": "imports",
+      "to": "assistant/__init__.py"
+    },
+    {
+      "from": "tests/test_workspace_live.py",
+      "relation": "imports",
+      "to": "assistant/desktop.py"
+    },
+    {
+      "from": "tests/test_workspace_live.py",
+      "relation": "imports",
+      "to": "assistant/voice.py"
+    },
+    {
+      "from": "tests/test_workspace_live.py",
+      "relation": "imports",
+      "to": "assistant/window_native.py"
+    },
+    {
+      "from": "tests/test_workspace_live.py",
+      "relation": "imports",
+      "to": "assistant/workspace_session.py"
+    },
+    {
+      "from": "tests/test_workspace_session.py",
+      "relation": "imports",
+      "to": "assistant/voice.py"
+    },
+    {
+      "from": "tests/test_workspace_session.py",
+      "relation": "imports",
+      "to": "assistant/workspace_session.py"
+    }
+  ]
+}
