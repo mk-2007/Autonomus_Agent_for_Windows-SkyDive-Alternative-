@@ -110,6 +110,8 @@ Gemini receives the request text and, in desktop mode, the IDs of supported apps
 
 ## Development
 
+Agents joining the project can start with the [handoff notes](docs/agents/CONTEXT.md) and [project graph](docs/agents/PROJECT_GRAPH.md). The graph includes a machine-readable inventory of all tracked files and their local dependencies.
+
 ### Native Windows accessibility and Esc
 
 With the stable Rust MSVC toolchain and Visual Studio C++ build tools installed, build the native helper from the repository root:
